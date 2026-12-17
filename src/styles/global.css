@@ -1,32 +1,4 @@
-/* 颜色：书页暖色 + 墨色，朱砂色只用于「转折点」和链接悬停。对比度均 ≥ 4.5:1。 */
-:root {
-  color-scheme: light dark;
-  --bg: #fbf7ee;
-  --surface: #ffffff;
-  --surface-2: #f2ebdd;
-  --ink: #1f1b16;
-  --ink-muted: #5f5648;
-  --border: #e3d9c7;
-  --accent: #a8321c; /* 朱砂 */
-  --accent-soft: #f6e3dc;
-  --focus: #1d5fa8;
-  --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Noto Serif SC', 'SimSun', serif;
-  --font-sans: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --measure: 40rem;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16130f;
-    --surface: #201c17;
-    --surface-2: #2a251f;
-    --ink: #ece5d8;
-    --ink-muted: #ada293;
-    --border: #3a332b;
-    --accent: #e8836a;
-    --accent-soft: #3a231c;
-    --focus: #7fb2ea;
-  }
-}
+/* 版式与组件样式。颜色、字体、字号等取值来自 tokens.gen.css，由 DESIGN.md 生成；这里不写具体色值。 */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
@@ -36,13 +8,17 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.125rem;
-  line-height: 1.85;
+  font-size: var(--body-size);
+  line-height: var(--line-height);
+  font-kerning: normal;
 }
-a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent); text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
-h1, h2, h3 { line-height: 1.35; font-weight: 600; }
+h1, h2, h3 { line-height: 1.4; font-weight: 600; letter-spacing: var(--heading-tracking); }
+/* 一级标题下的胭脂短线：全站唯一的装饰 */
+main h1::after { content: ''; display: block; width: 2rem; height: 2px; margin-top: 0.6rem; background: var(--accent); }
 
 .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
 .meta { font-family: var(--font-sans); font-size: 0.875rem; color: var(--ink-muted); line-height: 1.6; }
@@ -99,7 +75,7 @@ details.card > summary .title { font-weight: 600; }
 details.card > summary .hint::after { content: '展开'; }
 details.card[open] > summary .hint::after { content: '收起'; }
 details.card > .body { padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
-details.card:target, details.card:has(:target) { border-color: var(--accent); }
+details.card:target, details.card:has(:target), details.card[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .sources { margin: 1rem 0 0; padding: 0.75rem 1rem; background: var(--surface-2); border-radius: 4px; }
 .dispute { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: var(--accent-soft); }
 
@@ -122,7 +98,7 @@ body:has(#show-all:checked) .minor { display: list-item; }
 .pending { color: var(--ink-muted); }
 
 @media (max-width: 480px) {
-  body { font-size: 1.0625rem; }
+  body { font-size: var(--body-size-mobile); }
   .prose p { text-align: left; }
 }
 
@@ -141,3 +117,27 @@ body:has(#show-all:checked) .minor { display: list-item; }
 }
 .shelf-card:hover { border-color: var(--accent); color: inherit; }
 .shelf-card .shelf-title { font-size: 1.3rem; font-weight: 600; }
+
+/* 配色切换：页头右侧三个按钮，色块用各主题亮色版的底色、墨色和强调色 */
+.site-header .wrap { flex-wrap: wrap; row-gap: 0.25rem; }
+.crumbs .range { margin-left: 0.5rem; }
+.theme-switch { display: flex; gap: 0.25rem; }
+.theme-switch[hidden] { display: none; }
+.theme-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-pressed='true'] { color: var(--ink); border-color: var(--border); background: var(--surface); }
+.theme-switch .swatch { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid; flex: none; }

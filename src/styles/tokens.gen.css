@@ -1,0 +1,89 @@
+/* 由 scripts/build-design.ts 从 DESIGN.md 生成，不要手改。改配色请改 DESIGN.md 后运行 pnpm design。 */
+:root {
+  color-scheme: light dark;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Noto Serif SC', 'SimSun', serif;
+  --font-sans: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --body-size: 1.125rem;
+  --body-size-mobile: 1.0625rem;
+  --line-height: 1.9;
+  --measure: 40rem;
+  --heading-tracking: 0.06em;
+}
+
+/* 纸墨：Flexoki 纸墨灰阶（github.com/kepano/flexoki）+ 中国传统色（github.com/zerosoul/chinese-colors） */
+:root, :root[data-theme="paper"] {
+  --bg: #FFFCF0;
+  --surface: #F2F0E5;
+  --surface-2: #E6E4D9;
+  --ink: #100F0F;
+  --ink-muted: #575653;
+  --border: #DAD8CE;
+  --accent: #9D2933;
+  --accent-soft: #FCEFE8;
+  --focus: #425066;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :root[data-theme="paper"] {
+    --bg: #100F0F;
+    --surface: #1C1B1A;
+    --surface-2: #282726;
+    --ink: #CECDC3;
+    --ink-muted: #9F9D96;
+    --border: #343331;
+    --accent: #DB5A6B;
+    --accent-soft: #24131D;
+    --focus: #A1AFC9;
+  }
+}
+
+/* 森林：Everforest medium（github.com/sainnhe/everforest，"designed to have soft contrast for eye protection"） */
+:root[data-theme="forest"] {
+  --bg: #FDF6E3;
+  --surface: #F4F0D9;
+  --surface-2: #EFEBD4;
+  --ink: #3D484D;
+  --ink-muted: #5C6A72;
+  --border: #E0DCC7;
+  --accent: #425047;
+  --accent-soft: #F0F1D2;
+  --focus: #3A515D;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="forest"] {
+    --bg: #2D353B;
+    --surface: #232A2E;
+    --surface-2: #272E33;
+    --ink: #D3C6AA;
+    --ink-muted: #9DA9A0;
+    --border: #475258;
+    --accent: #A7C080;
+    --accent-soft: #272E33;
+    --focus: #7FBBB3;
+  }
+}
+
+/* 暖黄：Gruvbox（github.com/morhetz/gruvbox，"contrast enough and still pleasant for the eyes"） */
+:root[data-theme="warm"] {
+  --bg: #FBF1C7;
+  --surface: #F2E5BC;
+  --surface-2: #EBDBB2;
+  --ink: #3C3836;
+  --ink-muted: #665C54;
+  --border: #D5C4A1;
+  --accent: #AF3A03;
+  --accent-soft: #F2E5BC;
+  --focus: #076678;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="warm"] {
+    --bg: #282828;
+    --surface: #3C3836;
+    --surface-2: #504945;
+    --ink: #EBDBB2;
+    --ink-muted: #D5C4A1;
+    --border: #665C54;
+    --accent: #FE8019;
+    --accent-soft: #3C3836;
+    --focus: #83A598;
+  }
+}

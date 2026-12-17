@@ -6,7 +6,7 @@
 |---|---|---|
 | 中国历史脉络 | `/china-history/` | 先秦到清亡（1912），按时间轴读：每个时期的脉络、改变历史走向的事件、关键人物 |
 
-中国历史的内容由 AI 依据正史起草，**每个事件和人物都附出处**（书名·篇名），史料有分歧处标「存疑」。写作规则见 [CONTENT.md](CONTENT.md)。
+中国历史的内容由 AI 依据正史起草，**每个事件和人物都附出处**（书名·篇名），史料有分歧处标「存疑」。写作规则见 [CONTENT.md](CONTENT.md)，配色和版式见 [DESIGN.md](DESIGN.md)。
 
 ## 技术组成
 
@@ -34,7 +34,8 @@ pnpm dev
 | 命令 | 作用 |
 |---|---|
 | `pnpm dev` | 本地预览，改内容即时刷新 |
-| `pnpm check` | 类型检查 + 内容检查（缺出处、年份不在所属时期内、引用了不存在的人物、时期之间有空档等） |
+| `pnpm design` | 改完 DESIGN.md 的配色后运行，重新生成样式变量和主题清单 |
+| `pnpm check` | 设计检查（对比度、生成文件是否过期）+ 类型检查 + 内容检查（缺出处、年份不在所属时期内、引用了不存在的人物、时期之间有空档等） |
 | `pnpm build` | 先跑 `pnpm check`，通过后生成 `dist/` |
 
 ## 新增一个专题
@@ -63,5 +64,7 @@ src/lib/topics.ts              专题清单
 src/layouts/ src/styles/ src/lib/   布局、样式、年份格式化
 scripts/check-content.ts       内容一致性检查
 CONTENT.md                     中国历史的写作规范
+DESIGN.md                      设计规范：配色、字体、版式（文件头是唯一取值来源）
+scripts/build-design.ts        从 DESIGN.md 生成样式变量并检查对比度
 vercel.json                    Vercel 构建配置和旧链接跳转
 ```
