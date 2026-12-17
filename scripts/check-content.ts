@@ -28,12 +28,13 @@ function load(dir: string): Entry[] {
 const periods = load('periods');
 const events = load('events');
 const people = load('people');
+const places = load('places');
 
 const fmt = (y: number) => (y < 0 ? `前${-y}` : `${y}`);
 // 两个年份之间是否相邻（跳过不存在的公元 0 年）
 const next = (y: number) => (y === -1 ? 1 : y + 1);
 
-for (const e of [...periods, ...events, ...people]) {
+for (const e of [...periods, ...events, ...people, ...places]) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(e.id)) err(e.file, '文件名只能用小写拼音、数字和连字符');
 }
 
@@ -81,8 +82,32 @@ for (const p of periods) {
   if (!people.some((e) => e.data.period === p.id)) err(p.file, 'ready: true 但没有任何人物');
 }
 
+// 地点：正文里的 [地名](#place-xxx) 必须指向存在的地点文件；坐标要落在底图范围内
+const placeMap = new Map(places.map((p) => [p.id, p]));
+const basemap = JSON.parse(readFileSync(new URL('../src/data/basemap.json', import.meta.url), 'utf8'));
+const { west, east, south, north } = basemap.bounds;
+const linked = new Set<string>();
+for (const e of [...periods, ...events, ...people]) {
+  for (const m of e.body.matchAll(/\]\(#place-([^)\s]+)\)/g)) {
+    linked.add(m[1]);
+    if (!placeMap.has(m[1])) err(e.file, `链接的地点 "${m[1]}" 不存在（应有 places/${m[1]}.md）`);
+  }
+}
+const warnings: string[] = [];
+for (const pl of places) {
+  const { lat, lng, capitalOf = [], precision } = pl.data;
+  if (!(lat >= south && lat <= north && lng >= west && lng <= east))
+    err(pl.file, `坐标 ${lat}, ${lng} 不在底图范围内（东经 ${west}–${east}°，北纬 ${south}–${north}°），或还没运行 pnpm coords --write`);
+  for (const pid of capitalOf) if (!periodMap.has(pid)) err(pl.file, `capitalOf 里的时期 "${pid}" 不存在`);
+  if (precision === 'area' && /遗址/.test(pl.data.today ?? '')) err(pl.file, 'precision 是 area，今地却写成遗址，二者矛盾');
+  if (!linked.has(pl.id) && !capitalOf.length) warnings.push(`${pl.file}: 没有被任何正文链接，也不是都城`);
+}
+if (warnings.length) console.warn(`提醒（不影响构建）：\n${warnings.map((w) => `  - ${w}`).join('\n')}`);
+
 if (errors.length) {
   console.error(`内容检查未通过（${errors.length} 处）：\n` + errors.map((e) => `  - ${e}`).join('\n'));
   process.exit(1);
 }
-console.log(`内容检查通过：${periods.length} 个时期，${events.length} 个事件，${people.length} 个人物`);
+console.log(
+  `内容检查通过：${periods.length} 个时期，${events.length} 个事件，${people.length} 个人物，${places.length} 个地点（正文链接到 ${linked.size} 个）`,
+);

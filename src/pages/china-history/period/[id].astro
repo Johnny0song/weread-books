@@ -3,6 +3,10 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import { formatLife, formatRange, formatSource, levelLabel } from '../../../lib/format';
 import { chinaHistoryFooter, topics } from '../../../lib/topics';
+import { precisionLabel, type MapPlace } from '../../../lib/map';
+import Basemap from '../../../components/Basemap.astro';
+import PlaceMap from '../../../components/PlaceMap.astro';
+import PlaceDialog from '../../../components/PlaceDialog.astro';
 
 export async function getStaticPaths() {
   const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b.data.order);
@@ -38,6 +42,35 @@ const people = await Promise.all(
     .sort((a, b) => (a.data.born ?? a.data.died ?? 0) - (b.data.born ?? b.data.died ?? 0))
     .map(async (p) => ({ p, Content: (await render(p)).Content })),
 );
+
+// 地点：本页正文里链接到的地点，加上本时期的都城；记下每个地点被哪些条目提到
+const allPlaces = await getCollection('places');
+const placeById = new Map(allPlaces.map((p) => [p.id, p]));
+const mentions = new Map<string, { href: string; label: string }[]>();
+const collect = (body: string | undefined, href: string, label: string) => {
+  for (const m of (body ?? '').matchAll(/\]\(#place-([a-z0-9-]+)\)/g)) {
+    const list = mentions.get(m[1]) ?? [];
+    if (!list.some((x) => x.href === href)) list.push({ href, label });
+    mentions.set(m[1], list);
+  }
+};
+collect(period.body, '#overview', '脉络');
+for (const { e } of events) collect(e.body, `#${e.id}`, e.data.title);
+for (const { p } of people) collect(p.body, `#${p.id}`, p.data.name);
+const capitalIds = allPlaces.filter((p) => p.data.capitalOf.some((r) => r.id === period.id)).map((p) => p.id);
+const pagePlaces = [...new Set([...capitalIds, ...mentions.keys()])]
+  .map((id) => placeById.get(id))
+  .filter((p): p is NonNullable<typeof p> => !!p);
+const toMap = (p: (typeof pagePlaces)[number]): MapPlace => ({
+  id: p.id,
+  name: p.data.name,
+  lat: p.data.lat,
+  lng: p.data.lng,
+  precision: p.data.precision,
+  capital: capitalIds.includes(p.id),
+});
+const mapPlaces = pagePlaces.map(toMap);
+const mapNote = '底图为今日的海岸线和河道（黄河下游历史上多次改道，海岸线也有变化），地点按今地标注，不画疆域线。方块为都城，虚线圈为大致区域。';
 ---
 <Base title={period.data.name} description={period.data.summary} topic={topics.chinaHistory}>
   <Fragment slot="footer">{chinaHistoryFooter}</Fragment>
@@ -50,6 +83,15 @@ const people = await Promise.all(
     <h2 id="overview" class="meta" style="font-size: 0.875rem; letter-spacing: 0.1em;">脉络</h2>
     <Content />
   </section>
+
+  {mapPlaces.length > 0 && (
+    <section aria-labelledby="map-h">
+      <Basemap />
+      <h2 id="map-h">地图</h2>
+      <p class="meta">本时期正文提到的地点{capitalIds.length > 0 && '和都城'}。点地名看它在哪、今天在什么地方。</p>
+      <PlaceMap places={mapPlaces} caption={mapNote} />
+    </section>
+  )}
 
   {events.length > 0 && (
     <section aria-labelledby="events-h">
@@ -105,6 +147,42 @@ const people = await Promise.all(
           </details>
         ))}
       </div>
+    </section>
+  )}
+
+  {pagePlaces.length > 0 && (
+    <section aria-labelledby="places-h">
+      <h2 id="places-h">地点</h2>
+      <div class="places">
+        {pagePlaces.map((pl) => (
+          <details class="card place-card" id={`place-${pl.id}`}>
+            <summary>
+              <span class="title">{pl.data.name}</span>
+              {pl.data.aliases.length > 0 && <span class="meta">（又称{pl.data.aliases.join('、')}）</span>}{' '}
+              {capitalIds.includes(pl.id) && <span class="badge">都城</span>}{' '}
+              {pl.data.disputed && <span class="badge disputed">存疑</span>}
+              <div class="meta" style="margin-top: 0.25rem;">{pl.data.today} <span class="hint" aria-hidden="true" /></div>
+            </summary>
+            <div class="body">
+              <PlaceMap places={mapPlaces} focus={toMap(pl)} caption="今日地形，不画疆域线。" />
+              <p class="meta">定位精度：{precisionLabel[pl.data.precision]}。</p>
+              {(mentions.get(pl.id) ?? []).length > 0 && (
+                <p class="meta mentions">
+                  本时期提到它：
+                  {(mentions.get(pl.id) ?? []).map((m, i) => (
+                    <>{i > 0 && '、'}<a href={m.href}>{m.label}</a></>
+                  ))}
+                </p>
+              )}
+              {pl.data.disputed && <div class="dispute meta"><strong>存疑：</strong>{pl.data.disputeNote}</div>}
+              <div class="sources meta">
+                出处：{pl.data.sources.map(formatSource).join('；')}；坐标取自维基数据 {pl.data.wikidata}
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+      <PlaceDialog />
     </section>
   )}
 

@@ -1,0 +1,13 @@
+---
+// 底图只在页面里内联一次，各张地图用 <use href="#basemap"> 引用，页面体积不随地图数量增加。
+import { basemapPaths } from '../lib/map';
+---
+<svg class="basemap-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="basemap">
+      <path class="map-land" d={basemapPaths.land} />
+      <path class="map-lake" d={basemapPaths.lakes} />
+      <path class="map-river" d={basemapPaths.rivers} />
+    </g>
+  </defs>
+</svg>

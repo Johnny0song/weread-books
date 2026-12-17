@@ -3,3 +3,5 @@ dist/
 .astro/
 .vercel/
 .DS_Store
+# Natural Earth 原始底图（下载方法见 scripts/build-basemap.ts），裁剪后的 src/data/basemap.json 才进仓库
+data/natural-earth/

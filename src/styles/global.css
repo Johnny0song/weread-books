@@ -141,3 +141,78 @@ body:has(#show-all:checked) .minor { display: list-item; }
 .theme-switch button:hover { color: var(--ink); }
 .theme-switch button[aria-pressed='true'] { color: var(--ink); border-color: var(--border); background: var(--surface); }
 .theme-switch .swatch { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid; flex: none; }
+
+/* 地图：底图颜色全部取主题变量，三套主题、亮暗两版自动适配 */
+.basemap-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.map-land { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map-lake { fill: var(--bg); stroke: none; }
+.map-river { fill: none; stroke: color-mix(in srgb, var(--focus) 55%, transparent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.map { margin: 1rem 0; }
+.map-frame {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  container-type: inline-size;
+}
+.map-frame svg { display: block; width: 100%; height: 100%; }
+.map figcaption { margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.6; }
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  transform: translate(-0.3rem, -50%);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 2.1cqw, 13px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.pin.label-left { flex-direction: row-reverse; transform: translate(calc(-100% + 0.3rem), -50%); }
+.pin .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ink-muted); border: 1.5px solid var(--bg); flex: none; }
+.pin.capital .dot { border-radius: 1px; background: var(--ink); }
+.pin.area .dot { width: 1.4rem; height: 1.4rem; margin: -0.4rem; background: transparent; border: 1.5px dashed var(--ink-muted); }
+.pin.focus .dot { background: var(--accent); width: 0.8rem; height: 0.8rem; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.pin.focus.area .dot { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); width: 1.6rem; height: 1.6rem; }
+.pin.focus .name { color: var(--accent); font-weight: 600; }
+.pin .name { padding: 0.1rem 0.25rem; border-radius: 3px; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+.pin:hover .name, .pin:focus-visible .name { text-decoration: underline; }
+.pin:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+/* 正文里的地名：虚线下划线，和人物、事件链接区分 */
+.prose a[href^='#place-'] { text-decoration: underline dotted color-mix(in srgb, var(--focus) 70%, transparent); text-underline-offset: 0.25em; }
+
+.places { display: grid; gap: 0.75rem; }
+.place-card .body { padding-top: 0.25rem; }
+.place-card .mentions a { color: inherit; }
+
+/* 地点弹窗 */
+.place-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem 1.25rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.place-dialog::backdrop { background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.place-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.place-dialog-head h2 { margin: 0; }
+.place-dialog .close {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.place-dialog-today { margin: 0.25rem 0 0; }

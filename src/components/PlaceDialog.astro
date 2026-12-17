@@ -1,0 +1,53 @@
+---
+// 点击正文或地图里的地名时弹出：内容取自页面下方对应的地点卡片，关闭后焦点回到原来的链接。
+// 没有 JavaScript 时，地名链接照常跳到页面下方的地点卡片。
+---
+<dialog id="place-dialog" class="place-dialog" aria-labelledby="place-dialog-title">
+  <div class="place-dialog-head">
+    <h2 id="place-dialog-title"></h2>
+    <form method="dialog"><button type="submit" class="close">关闭</button></form>
+  </div>
+  <p class="meta place-dialog-today"></p>
+  <div class="place-dialog-body"></div>
+  <p class="meta"><a class="place-dialog-more" href="#">在本页地点列表中查看</a></p>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('place-dialog') as HTMLDialogElement | null;
+  let opener: HTMLElement | null = null;
+
+  function show(id: string) {
+    const card = document.getElementById(`place-${id}`);
+    if (!dialog || !card) return false;
+    dialog.querySelector('#place-dialog-title')!.textContent = card.querySelector('summary .title')?.textContent ?? '';
+    dialog.querySelector('.place-dialog-today')!.textContent =
+      card.querySelector('summary .meta:last-child')?.textContent?.trim() ?? '';
+    const body = dialog.querySelector('.place-dialog-body')!;
+    body.replaceChildren(...[...card.querySelector('.body')!.children].map((n) => n.cloneNode(true)));
+    dialog.querySelector<HTMLAnchorElement>('.place-dialog-more')!.href = `#place-${id}`;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    return true;
+  }
+
+  document.addEventListener('click', (ev) => {
+    const a = (ev.target as Element).closest<HTMLAnchorElement>('a[href^="#place-"]');
+    if (!a || !dialog || a.classList.contains('place-dialog-more')) return;
+    if (!dialog.open) opener = a;
+    if (show(a.getAttribute('href')!.slice('#place-'.length))) ev.preventDefault();
+  });
+
+  // 「在本页地点列表中查看」：关闭弹窗后跳到卡片并展开
+  dialog?.querySelector('.place-dialog-more')?.addEventListener('click', () => {
+    opener = null;
+    dialog.close();
+  });
+  // 点弹窗外的遮罩也关闭
+  dialog?.addEventListener('click', (ev) => {
+    if (ev.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('close', () => {
+    opener?.focus();
+    opener = null;
+  });
+</script>

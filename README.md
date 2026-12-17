@@ -35,7 +35,9 @@ pnpm dev
 |---|---|
 | `pnpm dev` | 本地预览，改内容即时刷新 |
 | `pnpm design` | 改完 DESIGN.md 的配色后运行，重新生成样式变量和主题清单 |
-| `pnpm check` | 设计检查（对比度、生成文件是否过期）+ 类型检查 + 内容检查（缺出处、年份不在所属时期内、引用了不存在的人物、时期之间有空档等） |
+| `pnpm coords` | 核对地点坐标与维基数据是否一致；`pnpm coords --write` 为新地点填坐标（需联网） |
+| `pnpm basemap` | 从 Natural Earth 原始文件重新生成底图 `src/data/basemap.json`（一般不需要运行） |
+| `pnpm check` | 设计检查（对比度、生成文件是否过期）+ 类型检查 + 内容检查（缺出处、年份不在所属时期内、引用了不存在的人物或地点、坐标超出底图、时期之间有空档等） |
 | `pnpm build` | 先跑 `pnpm check`，通过后生成 `dist/` |
 
 ## 新增一个专题
@@ -57,7 +59,7 @@ Vercel 项目连接本仓库 `Johnny0song/weread-books`，Root Directory 保持�
 
 ```
 src/content.config.ts          内容字段定义
-src/content/china-history/     中国历史：时期、事件、人物（Markdown）
+src/content/china-history/     中国历史：时期、事件、人物、地点（Markdown）
 src/pages/index.astro          书架首页
 src/pages/china-history/       中国历史：时间轴首页、时期页
 src/lib/topics.ts              专题清单
@@ -66,5 +68,9 @@ scripts/check-content.ts       内容一致性检查
 CONTENT.md                     中国历史的写作规范
 DESIGN.md                      设计规范：配色、字体、版式（文件头是唯一取值来源）
 scripts/build-design.ts        从 DESIGN.md 生成样式变量并检查对比度
+src/lib/map.ts src/components/ 地图：投影、总图和局部图、地点弹窗
+src/data/basemap.json          底图（Natural Earth 1:50m，公有领域；今日的海岸线、河流、湖泊）
+scripts/build-basemap.ts       生成底图；原始文件放 data/natural-earth/，不进仓库
+scripts/fetch-coords.ts        从维基数据（CC0）拉取和核对地点坐标
 vercel.json                    Vercel 构建配置和旧链接跳转
 ```

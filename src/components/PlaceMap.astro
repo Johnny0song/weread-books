@@ -1,0 +1,32 @@
+---
+// 一张地图：底图引用页面里唯一一份 #basemap（见 Basemap.astro），按 viewBox 裁出需要的范围；
+// 地点和地名是叠在上面的 HTML，字号不随地图缩放。点击地点跳到（或弹出）该地点的卡片。
+import { focusBox, markers, overviewBox, viewBox, type MapPlace } from '../lib/map';
+
+interface Props {
+  places: MapPlace[]; // 本页所有地点
+  focus?: MapPlace; // 有则画以它为中心的局部图，否则画总图
+  caption?: string;
+}
+const { places, focus, caption } = Astro.props;
+const box = focus ? focusBox(focus) : overviewBox(places);
+const list = markers(places, box, focus?.id);
+---
+<figure class:list={['map', focus ? 'map-focus' : 'map-overview']}>
+  <div class="map-frame">
+    <svg viewBox={viewBox(box)} aria-hidden="true" focusable="false"><use href="#basemap" /></svg>
+    {list.map((m) => (
+      <a
+        href={`#place-${m.id}`}
+        class:list={['pin', m.precision, { capital: m.capital, focus: m.focus }, `label-${m.label}`]}
+        style={`left:${m.left.toFixed(2)}%;top:${m.top.toFixed(2)}%`}
+        aria-label={m.label === 'none' ? m.name : undefined}
+        title={m.name}
+      >
+        <span class="dot" aria-hidden="true"></span>
+        {m.label !== 'none' && <span class="name">{m.name}</span>}
+      </a>
+    ))}
+  </div>
+  {caption && <figcaption class="meta">{caption}</figcaption>}
+</figure>
