@@ -5,7 +5,7 @@ endYear: 8
 period: xihan
 level: 2
 summary: 成帝以后外戚王氏长期把持朝政，王莽借儒生改制舆论逐步掌权，最终受禅称帝，西汉灭亡
-people: []
+people: [wang-mang]
 sources:
   - { book: 汉书, chapter: 元后传 }
   - { book: 汉书, chapter: 王莽传 }
