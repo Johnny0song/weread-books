@@ -18,7 +18,12 @@
   "redirects": [
     {
       "source": "/period/:id",
-      "destination": "/china-history/period/:id",
+      "destination": "/china-history/period/:id/",
+      "permanent": true
+    },
+    {
+      "source": "/period/:id/",
+      "destination": "/china-history/period/:id/",
       "permanent": true
     }
   ]
