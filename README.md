@@ -40,7 +40,7 @@ pnpm dev
 1. 登录 <https://vercel.com>（可以直接用 GitHub 账号登录），授权 Vercel 读取 `Johnny0song/china-history` 仓库。
 2. 点 **Add New… → Project**，选 `china-history` 仓库，点 **Import**。
 3. 在配置页：
-   - **Project Name**：`china-history`（决定域名，例如 `china-history.vercel.app`；被占用时 Vercel 会加后缀，可以换一个名字）
+   - **Project Name**：`china-history`（决定域名；`china-history.vercel.app` 已被别人占用，实际分配到的是 `china-history-xi.vercel.app`）
    - **Root Directory**：保持默认（仓库根目录）
    - **Framework Preset**：Astro（会自动识别）
    - Build / Install / Output 不用改：`vercel.json` 已经写好
