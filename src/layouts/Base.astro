@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = '按时间轴阅读中国古代史：从先秦到清亡的脉络、关键人物与转折事件。' } = Astro.props;
+const fullTitle = title === '首页' ? '中国历史脉络' : `${title} · 中国历史脉络`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="site-title" href="/">中国历史脉络</a>
+        <span class="meta">先秦 — 1912</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap meta">
+        内容由 AI 依据正史起草，每个事件和人物都附出处（书名·篇名），史料有分歧处标「存疑」。读到可疑之处，请以原书为准。
+      </div>
+    </footer>
+    <script>
+      // 链接跳到折叠中的事件或人物时，自动展开它
+      function openTarget() {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const el = id ? document.getElementById(id) : null;
+        const details = el?.closest('details');
+        if (details) details.open = true;
+      }
+      addEventListener('hashchange', openTarget);
+      openTarget();
+    </script>
+  </body>
+</html>

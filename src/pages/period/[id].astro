@@ -1,0 +1,113 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatLife, formatRange, formatSource, levelLabel } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b.data.order);
+  return periods.map((period, i) => ({
+    params: { id: period.id },
+    props: { period, prev: periods[i - 1], next: periods[i + 1] },
+  }));
+}
+
+interface Props {
+  period: CollectionEntry<'periods'>;
+  prev?: CollectionEntry<'periods'>;
+  next?: CollectionEntry<'periods'>;
+}
+const { period, prev, next } = Astro.props;
+const { Content } = await render(period);
+
+const allPeople = await getCollection('people');
+const personById = new Map(allPeople.map((p) => [p.id, p]));
+const personHref = (id: string) => {
+  const p = personById.get(id);
+  return p && p.data.period.id !== period.id ? `/period/${p.data.period.id}/#${id}` : `#${id}`;
+};
+
+const events = await Promise.all(
+  (await getCollection('events', (e) => e.data.period.id === period.id))
+    .sort((a, b) => a.data.year - b.data.year || a.data.level - b.data.level)
+    .map(async (e) => ({ e, Content: (await render(e)).Content })),
+);
+const people = await Promise.all(
+  allPeople
+    .filter((p) => p.data.period.id === period.id)
+    .sort((a, b) => (a.data.born ?? a.data.died ?? 0) - (b.data.born ?? b.data.died ?? 0))
+    .map(async (p) => ({ p, Content: (await render(p)).Content })),
+);
+---
+<Base title={period.data.name} description={period.data.summary}>
+  <p class="meta" style="margin-top: 2rem;">{formatRange(period.data.start, period.data.end)}</p>
+  <h1 style="margin-top: 0.25rem;">{period.data.name}</h1>
+  {period.data.regimes.length > 0 && <p class="meta">并存政权：{period.data.regimes.join('、')}</p>}
+  <p><strong>{period.data.summary}</strong></p>
+
+  <section class="prose" aria-labelledby="overview">
+    <h2 id="overview" class="meta" style="font-size: 0.875rem; letter-spacing: 0.1em;">脉络</h2>
+    <Content />
+  </section>
+
+  {events.length > 0 && (
+    <section aria-labelledby="events-h">
+      <h2 id="events-h">大事</h2>
+      <ol class="timeline">
+        {events.map(({ e, Content: Body }) => (
+          <li class={e.data.level === 1 ? 'turning' : ''}>
+            <div class="when">{formatRange(e.data.year, e.data.endYear)}</div>
+            <details class="card" id={e.id}>
+              <summary>
+                <span class="title">{e.data.title}</span>{' '}
+                {e.data.level === 1 && <span class="badge turning">{levelLabel[1]}</span>}{' '}
+                {e.data.disputed && <span class="badge disputed">存疑</span>}
+                <div class="meta" style="margin-top: 0.25rem;">{e.data.summary} <span class="hint" aria-hidden="true" /></div>
+              </summary>
+              <div class="body prose">
+                <Body />
+                {e.data.people.length > 0 && (
+                  <ul class="chips" aria-label="相关人物">
+                    {e.data.people.map((r) => (
+                      <li><a href={personHref(r.id)}>{personById.get(r.id)?.data.name ?? r.id}</a></li>
+                    ))}
+                  </ul>
+                )}
+                {e.data.disputed && <div class="dispute meta"><strong>存疑：</strong>{e.data.disputeNote}</div>}
+                <div class="sources meta">出处：{e.data.sources.map(formatSource).join('；')}</div>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {people.length > 0 && (
+    <section aria-labelledby="people-h">
+      <h2 id="people-h">人物</h2>
+      <div class="people">
+        {people.map(({ p, Content: Body }) => (
+          <details class="card" id={p.id}>
+            <summary>
+              <span class="title">{p.data.name}</span>
+              {p.data.courtesy && <span class="meta">（{p.data.courtesy}）</span>}{' '}
+              {p.data.disputed && <span class="badge disputed">存疑</span>}
+              <div class="meta">{formatLife(p.data.born, p.data.died, p.data.approx)} · {p.data.role}</div>
+              <div class="meta" style="margin-top: 0.25rem;">{p.data.summary} <span class="hint" aria-hidden="true" /></div>
+            </summary>
+            <div class="body prose">
+              <Body />
+              {p.data.disputed && <div class="dispute meta"><strong>存疑：</strong>{p.data.disputeNote}</div>}
+              <div class="sources meta">出处：{p.data.sources.map(formatSource).join('；')}</div>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <nav class="pager" aria-label="上一时期和下一时期">
+    {prev ? <a href={`/period/${prev.id}/`}>← {prev.data.name}</a> : <span />}
+    {next ? <a href={`/period/${next.id}/`}>{next.data.name} →</a> : <span />}
+  </nav>
+</Base>

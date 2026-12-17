@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatRange, formatYear } from '../lib/format';
+
+const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b.data.order);
+const events = (await getCollection('events')).sort((a, b) => a.data.year - b.data.year);
+const eventsOf = (id: string) => events.filter((e) => e.data.period.id === id);
+const readyCount = periods.filter((p) => p.data.ready).length;
+---
+<Base title="首页">
+  <h1>中国历史脉络</h1>
+  <p class="meta">
+    从先秦到清亡，按时间顺序读下去。每个时期先讲脉络，再看改变历史走向的事件和人物。
+    目前已写 {readyCount} / {periods.length} 个时期。
+  </p>
+  <label class="toggle">
+    <input type="checkbox" id="show-all" />
+    显示全部事件（默认只显示转折点）
+  </label>
+
+  <ol class="timeline">
+    {periods.map((p) => {
+      const list = eventsOf(p.id);
+      return (
+        <li class={list.some((e) => e.data.level === 1) ? 'turning' : ''}>
+          <div class="when">{formatRange(p.data.start, p.data.end)}</div>
+          <h2 style="margin: 0.1rem 0 0.25rem; font-size: 1.3rem;">
+            {p.data.ready ? <a href={`/period/${p.id}/`}>{p.data.name}</a> : <span>{p.data.name}</span>}
+            {!p.data.ready && <span class="badge"> 待撰写</span>}
+          </h2>
+          {p.data.regimes.length > 0 && <div class="meta">并存政权：{p.data.regimes.join('、')}</div>}
+          <p style="margin: 0.25rem 0 0;" class={p.data.ready ? '' : 'pending'}>{p.data.summary}</p>
+          {list.length > 0 && (
+            <ul class="period-events">
+              {list.map((e) => (
+                <li class={e.data.level === 1 ? 'turning' : 'minor'}>
+                  <a href={`/period/${p.id}/#${e.id}`}>{e.data.title}</a>
+                  <span class="meta"> {formatYear(e.data.year)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</Base>

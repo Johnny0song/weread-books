@@ -1,0 +1,127 @@
+/* 颜色：书页暖色 + 墨色，朱砂色只用于「转折点」和链接悬停。对比度均 ≥ 4.5:1。 */
+:root {
+  color-scheme: light dark;
+  --bg: #fbf7ee;
+  --surface: #ffffff;
+  --surface-2: #f2ebdd;
+  --ink: #1f1b16;
+  --ink-muted: #5f5648;
+  --border: #e3d9c7;
+  --accent: #a8321c; /* 朱砂 */
+  --accent-soft: #f6e3dc;
+  --focus: #1d5fa8;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Noto Serif SC', 'SimSun', serif;
+  --font-sans: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --measure: 40rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16130f;
+    --surface: #201c17;
+    --surface-2: #2a251f;
+    --ink: #ece5d8;
+    --ink-muted: #ada293;
+    --border: #3a332b;
+    --accent: #e8836a;
+    --accent-soft: #3a231c;
+    --focus: #7fb2ea;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.85;
+}
+a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3 { line-height: 1.35; font-weight: 600; }
+
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
+.meta { font-family: var(--font-sans); font-size: 0.875rem; color: var(--ink-muted); line-height: 1.6; }
+.prose p { margin: 0 0 1em; text-align: justify; }
+.prose h2 { font-size: 1.25rem; margin: 2em 0 0.6em; }
+.prose h3 { font-size: 1.05rem; margin: 1.4em 0 0.4em; }
+
+.site-header { border-bottom: 1px solid var(--border); padding: 1rem 0; }
+.site-header .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.site-title { font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.site-footer { border-top: 1px solid var(--border); margin-top: 4rem; padding: 1.5rem 0 3rem; }
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  padding: 0 0.5em;
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  vertical-align: 0.15em;
+}
+.badge.turning { background: var(--accent-soft); color: var(--accent); }
+.badge.disputed { border: 1px solid var(--border); background: transparent; }
+
+/* 竖向时间轴：左侧一条细线，每个节点一个圆点，转折点用实心朱砂点 */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--border); }
+.timeline > li { position: relative; margin: 0 0 1.75rem; }
+.timeline > li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.5rem - 6px);
+  top: 0.7em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--ink-muted);
+}
+.timeline > li.turning::before { background: var(--accent); border-color: var(--accent); }
+.timeline .when { font-family: var(--font-sans); font-size: 0.875rem; color: var(--ink-muted); }
+
+/* 展开收起：用原生 details，键盘和读屏都可用 */
+details.card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+details.card > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+}
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary .title { font-weight: 600; }
+details.card > summary .hint::after { content: '展开'; }
+details.card[open] > summary .hint::after { content: '收起'; }
+details.card > .body { padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
+details.card:target, details.card:has(:target) { border-color: var(--accent); }
+.sources { margin: 1rem 0 0; padding: 0.75rem 1rem; background: var(--surface-2); border-radius: 4px; }
+.dispute { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: var(--accent-soft); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.chips a { font-family: var(--font-sans); font-size: 0.875rem; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; display: inline-block; min-height: 2rem; }
+
+.people { display: grid; gap: 0.75rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.pager a { text-decoration: none; }
+
+/* 首页「只看转折点 / 全部事件」切换：纯 CSS，勾选后显示非转折点事件 */
+.toggle { font-family: var(--font-sans); font-size: 0.9375rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; min-height: 44px; }
+.toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.minor { display: none; }
+body:has(#show-all:checked) .minor { display: list-item; }
+.period-events { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.period-events li { margin: 0.25rem 0; }
+.period-events li::before { content: '· '; color: var(--ink-muted); }
+.period-events li.turning::before { content: '◆ '; color: var(--accent); font-size: 0.75em; vertical-align: 0.1em; }
+.pending { color: var(--ink-muted); }
+
+@media (max-width: 480px) {
+  body { font-size: 1.0625rem; }
+  .prose p { text-align: left; }
+}
