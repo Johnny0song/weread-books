@@ -125,3 +125,19 @@ body:has(#show-all:checked) .minor { display: list-item; }
   body { font-size: 1.0625rem; }
   .prose p { text-align: left; }
 }
+
+/* 站点导航与书架首页 */
+.crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; }
+.shelf { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.shelf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.shelf-card:hover { border-color: var(--accent); color: inherit; }
+.shelf-card .shelf-title { font-size: 1.3rem; font-weight: 600; }

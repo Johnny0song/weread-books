@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 
 type Entry = { id: string; file: string; data: Record<string, any>; body: string };
 
-const root = new URL('../src/content/', import.meta.url).pathname;
+const root = new URL('../src/content/china-history/', import.meta.url).pathname;
 const errors: string[] = [];
 const err = (file: string, msg: string) => errors.push(`${file}: ${msg}`);
 
@@ -14,7 +14,7 @@ function load(dir: string): Entry[] {
   return readdirSync(join(root, dir))
     .filter((f) => f.endsWith('.md'))
     .map((f) => {
-      const file = `src/content/${dir}/${f}`;
+      const file = `src/content/china-history/${dir}/${f}`;
       const raw = readFileSync(join(root, dir, f), 'utf8');
       const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
       if (!m) {
@@ -50,7 +50,7 @@ byOrder.forEach((p, i) => {
   if (p.data.start > next(prev.data.end))
     err(p.file, `与上一时期 ${prev.id}（止于 ${fmt(prev.data.end)}）之间有空档，本时期始于 ${fmt(p.data.start)}`);
 });
-if (byOrder.at(-1)?.data.end !== 1912) err('src/content/periods', '最后一个时期应止于 1912 年（清亡）');
+if (byOrder.at(-1)?.data.end !== 1912) err('src/content/china-history/periods', '最后一个时期应止于 1912 年（清亡）');
 
 const periodMap = new Map(periods.map((p) => [p.id, p]));
 const personIds = new Set(people.map((p) => p.id));

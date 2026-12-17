@@ -16,7 +16,7 @@
 - 人物只归属一个时期（主要活动时期），其他时期的事件可以引用他。
 - 事件的 `year` 必须落在所属时期的起止年份内。
 
-## 时期（`src/content/periods/`）
+## 时期（`src/content/china-history/periods/`）
 
 frontmatter：`name`、`start`、`end`、`order`、`summary`（首页一句话，60 字以内）、`regimes`、`ready`。
 
@@ -27,7 +27,7 @@ frontmatter：`name`、`start`、`end`、`order`、`summary`（首页一句话�
 
 写完全部事件和人物后把 `ready` 改成 `true`。
 
-## 事件（`src/content/events/`）
+## 事件（`src/content/china-history/events/`）
 
 ```yaml
 ---
@@ -56,7 +56,7 @@ disputed: false
 
 `level: 1` 要克制，每个时期 2–3 个，首页只显示这一级。
 
-## 人物（`src/content/people/`）
+## 人物（`src/content/china-history/people/`）
 
 ```yaml
 ---

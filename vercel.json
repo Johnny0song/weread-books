@@ -14,5 +14,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/period/:id",
+      "destination": "/china-history/period/:id",
+      "permanent": true
+    }
   ]
 }

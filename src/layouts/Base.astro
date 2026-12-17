@@ -2,11 +2,12 @@
 import '../styles/global.css';
 
 interface Props {
-  title: string;
+  title?: string; // 页面标题；专题首页和站点首页可省略
   description?: string;
+  topic?: { name: string; href: string; range?: string }; // 所属专题，显示在页头
 }
-const { title, description = '按时间轴阅读中国古代史：从先秦到清亡的脉络、关键人物与转折事件。' } = Astro.props;
-const fullTitle = title === '首页' ? '中国历史脉络' : `${title} · 中国历史脉络`;
+const { title, description = '个人读书站：按时间轴和专题整理感兴趣的阅读内容。', topic } = Astro.props;
+const fullTitle = [title, topic?.name, 'weread-books'].filter(Boolean).join(' · ');
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -21,8 +22,12 @@ const fullTitle = title === '首页' ? '中国历史脉络' : `${title} · 中�
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="site-title" href="/">中国历史脉络</a>
-        <span class="meta">先秦 — 1912</span>
+        <nav aria-label="站点导航" class="crumbs">
+          <a class="site-title" href="/">weread-books</a>
+          {topic && <span aria-hidden="true" class="meta"> / </span>}
+          {topic && <a class="site-title" href={topic.href}>{topic.name}</a>}
+        </nav>
+        {topic?.range && <span class="meta">{topic.range}</span>}
       </div>
     </header>
     <main class="wrap">
@@ -30,7 +35,7 @@ const fullTitle = title === '首页' ? '中国历史脉络' : `${title} · 中�
     </main>
     <footer class="site-footer">
       <div class="wrap meta">
-        内容由 AI 依据正史起草，每个事件和人物都附出处（书名·篇名），史料有分歧处标「存疑」。读到可疑之处，请以原书为准。
+        <slot name="footer">个人阅读兴趣整理，内容由 AI 协助起草，读到可疑之处请以原书为准。</slot>
       </div>
     </footer>
     <script>

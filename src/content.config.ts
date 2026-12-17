@@ -24,7 +24,7 @@ const requireNoteWhenDisputed = <T extends { disputed: boolean; disputeNote?: st
 const disputeMessage = { message: 'disputed: true 时必须写 disputeNote，说明分歧在哪', path: ['disputeNote'] };
 
 const periods = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/periods' }),
+  loader: glob({ pattern: '*.md', base: './src/content/china-history/periods' }),
   schema: z.object({
     name: z.string(),
     start: year,
@@ -37,7 +37,7 @@ const periods = defineCollection({
 });
 
 const events = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/events' }),
+  loader: glob({ pattern: '*.md', base: './src/content/china-history/events' }),
   schema: z
     .object({
       title: z.string(),
@@ -58,7 +58,7 @@ const events = defineCollection({
 });
 
 const people = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/people' }),
+  loader: glob({ pattern: '*.md', base: './src/content/china-history/people' }),
   schema: z
     .object({
       name: z.string(),

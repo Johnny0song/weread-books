@@ -1,7 +1,8 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import { formatLife, formatRange, formatSource, levelLabel } from '../../lib/format';
+import Base from '../../../layouts/Base.astro';
+import { formatLife, formatRange, formatSource, levelLabel } from '../../../lib/format';
+import { chinaHistoryFooter, topics } from '../../../lib/topics';
 
 export async function getStaticPaths() {
   const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b.data.order);
@@ -23,7 +24,7 @@ const allPeople = await getCollection('people');
 const personById = new Map(allPeople.map((p) => [p.id, p]));
 const personHref = (id: string) => {
   const p = personById.get(id);
-  return p && p.data.period.id !== period.id ? `/period/${p.data.period.id}/#${id}` : `#${id}`;
+  return p && p.data.period.id !== period.id ? `/china-history/period/${p.data.period.id}/#${id}` : `#${id}`;
 };
 
 const events = await Promise.all(
@@ -38,7 +39,8 @@ const people = await Promise.all(
     .map(async (p) => ({ p, Content: (await render(p)).Content })),
 );
 ---
-<Base title={period.data.name} description={period.data.summary}>
+<Base title={period.data.name} description={period.data.summary} topic={topics.chinaHistory}>
+  <Fragment slot="footer">{chinaHistoryFooter}</Fragment>
   <p class="meta" style="margin-top: 2rem;">{formatRange(period.data.start, period.data.end)}</p>
   <h1 style="margin-top: 0.25rem;">{period.data.name}</h1>
   {period.data.regimes.length > 0 && <p class="meta">并存政权：{period.data.regimes.join('、')}</p>}
@@ -107,7 +109,7 @@ const people = await Promise.all(
   )}
 
   <nav class="pager" aria-label="上一时期和下一时期">
-    {prev ? <a href={`/period/${prev.id}/`}>← {prev.data.name}</a> : <span />}
-    {next ? <a href={`/period/${next.id}/`}>{next.data.name} →</a> : <span />}
+    {prev ? <a href={`/china-history/period/${prev.id}/`}>← {prev.data.name}</a> : <span />}
+    {next ? <a href={`/china-history/period/${next.id}/`}>{next.data.name} →</a> : <span />}
   </nav>
 </Base>
