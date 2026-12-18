@@ -10,6 +10,9 @@
   --heading-tracking: 0.06em;
 }
 
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
 /* 纸墨：Flexoki 纸墨灰阶（github.com/kepano/flexoki）+ 中国传统色（github.com/zerosoul/chinese-colors） */
 :root, :root[data-theme="paper"] {
   --bg: #FFFCF0;
@@ -22,8 +25,19 @@
   --accent-soft: #FCEFE8;
   --focus: #425066;
 }
+:root[data-mode="dark"], :root[data-theme="paper"][data-mode="dark"] {
+  --bg: #100F0F;
+  --surface: #1C1B1A;
+  --surface-2: #282726;
+  --ink: #CECDC3;
+  --ink-muted: #9F9D96;
+  --border: #343331;
+  --accent: #DB5A6B;
+  --accent-soft: #24131D;
+  --focus: #A1AFC9;
+}
 @media (prefers-color-scheme: dark) {
-  :root, :root[data-theme="paper"] {
+  :root:not([data-mode="light"]), :root[data-theme="paper"]:not([data-mode="light"]) {
     --bg: #100F0F;
     --surface: #1C1B1A;
     --surface-2: #282726;
@@ -48,8 +62,19 @@
   --accent-soft: #F0F1D2;
   --focus: #3A515D;
 }
+:root[data-theme="forest"][data-mode="dark"] {
+  --bg: #2D353B;
+  --surface: #232A2E;
+  --surface-2: #272E33;
+  --ink: #D3C6AA;
+  --ink-muted: #9DA9A0;
+  --border: #475258;
+  --accent: #A7C080;
+  --accent-soft: #272E33;
+  --focus: #7FBBB3;
+}
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="forest"] {
+  :root[data-theme="forest"]:not([data-mode="light"]) {
     --bg: #2D353B;
     --surface: #232A2E;
     --surface-2: #272E33;
@@ -74,8 +99,19 @@
   --accent-soft: #F2E5BC;
   --focus: #076678;
 }
+:root[data-theme="warm"][data-mode="dark"] {
+  --bg: #282828;
+  --surface: #3C3836;
+  --surface-2: #504945;
+  --ink: #EBDBB2;
+  --ink-muted: #D5C4A1;
+  --border: #665C54;
+  --accent: #FE8019;
+  --accent-soft: #3C3836;
+  --focus: #83A598;
+}
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="warm"] {
+  :root[data-theme="warm"]:not([data-mode="light"]) {
     --bg: #282828;
     --surface: #3C3836;
     --surface-2: #504945;

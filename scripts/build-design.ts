@@ -56,19 +56,25 @@ for (const id of themeIds) {
   }
 }
 
-// 选择器优先级：默认主题挂在 :root 上，其余主题用 :root[data-theme=…]（更具体），
-// 每套主题先写亮色、再写暗色媒体查询，保证「主题 × 亮暗」四种组合都落到正确的值上。
+// 明暗有三种状态：data-mode 不设（跟随系统）、"light"（固定浅色）、"dark"（固定深色）。
+// 选择器优先级：默认主题挂在 :root 上，其余主题用 :root[data-theme=…]（更具体）；
+// 暗色规则再多一个属性条件，比同主题的亮色规则更具体。这样「主题 × 明暗设置 × 系统明暗」
+// 的每种组合都落到正确的值上，没有脚本时（两个属性都没有）退回默认主题、跟随系统。
 const vars = (p: Palette, indent: string) =>
   Object.entries(p).map(([k, v]) => `${indent}--${k}: ${v};`).join('\n');
 const blocks = themeIds.map((id) => {
   const t = design.themes[id];
-  const sel = id === defaultId ? `:root, :root[data-theme="${id}"]` : `:root[data-theme="${id}"]`;
+  const both = (suffix: string) =>
+    (id === defaultId ? [`:root${suffix}`, `:root[data-theme="${id}"]${suffix}`] : [`:root[data-theme="${id}"]${suffix}`]).join(', ');
   return `/* ${t.name}：${t.source} */
-${sel} {
+${both('')} {
 ${vars(t.light, '  ')}
 }
+${both('[data-mode="dark"]')} {
+${vars(t.dark, '  ')}
+}
 @media (prefers-color-scheme: dark) {
-  ${sel} {
+  ${both(':not([data-mode="light"])')} {
 ${vars(t.dark, '    ')}
   }
 }`;
@@ -80,12 +86,19 @@ ${Object.entries(design.font).map(([k, v]) => `  --font-${k}: ${v};`).join('\n')
 ${Object.entries(design.type).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
 }
 
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
 ${blocks.join('\n\n')}
 `;
 
 const list = themeIds.map((id) => {
   const t = design.themes[id];
-  return { id, name: t.name, source: t.source, swatch: { bg: t.light.bg, ink: t.light.ink, accent: t.light.accent } };
+  return { id, name: t.name, source: t.source, swatch: {
+      light: { bg: t.light.bg, ink: t.light.ink, accent: t.light.accent },
+      dark: { bg: t.dark.bg, ink: t.dark.ink, accent: t.dark.accent },
+    },
+  };
 });
 const ts = `// 由 scripts/build-design.ts 从 DESIGN.md 生成，不要手改。
 export const defaultTheme = ${JSON.stringify(defaultId)};

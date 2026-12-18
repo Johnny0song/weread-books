@@ -22,12 +22,16 @@ const themeIds = themes.map((t) => t.id);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{fullTitle}</title>
     <script is:inline define:vars={{ themeIds, defaultTheme }}>
-      // 在首次绘制前套用读者选过的主题，避免先闪一下默认配色
+      // 在首次绘制前套用读者选过的主题和明暗，避免先闪一下默认配色
+      const html = document.documentElement;
+      html.dataset.theme = defaultTheme;
       try {
         const saved = localStorage.getItem('weread-theme');
-        document.documentElement.dataset.theme = themeIds.includes(saved) ? saved : defaultTheme;
+        if (themeIds.includes(saved)) html.dataset.theme = saved;
+        const mode = localStorage.getItem('weread-mode');
+        if (mode === 'light' || mode === 'dark') html.dataset.mode = mode;
       } catch {
-        document.documentElement.dataset.theme = defaultTheme;
+        // 存储不可用时用默认主题、跟随系统
       }
     </script>
   </head>
@@ -40,17 +44,23 @@ const themeIds = themes.map((t) => t.id);
           {topic && <a class="site-title" href={topic.href}>{topic.name}</a>}
           {topic?.range && <span class="meta range">{topic.range}</span>}
         </nav>
-        <div class="theme-switch" role="group" aria-label="配色" hidden>
+        <div class="theme-switch" role="group" aria-label="配色与明暗" hidden>
           {themes.map((t) => (
             <button type="button" data-theme-choice={t.id} aria-pressed="false" title={`配色：${t.name}（${t.source}）`}>
               <span
                 class="swatch"
                 aria-hidden="true"
-                style={`background:${t.swatch.bg};border-color:${t.swatch.ink};box-shadow:inset -0.35rem 0 0 ${t.swatch.accent}`}
+                style={[
+                  `--sw-bg:${t.swatch.light.bg};--sw-ink:${t.swatch.light.ink};--sw-accent:${t.swatch.light.accent}`,
+                  `--sw-bg-d:${t.swatch.dark.bg};--sw-ink-d:${t.swatch.dark.ink};--sw-accent-d:${t.swatch.dark.accent}`,
+                ].join(';')}
               ></span>
               {t.name}
             </button>
           ))}
+          <button type="button" class="mode-toggle" data-mode-toggle title="明暗：自动跟随系统，点击切换">
+            <span class="mode-icon" aria-hidden="true"></span><span class="mode-label">自动</span>
+          </button>
         </div>
       </div>
     </header>
@@ -93,6 +103,37 @@ const themeIds = themes.map((t) => t.id);
         });
       }
       markCurrent();
+
+      // 明暗切换：自动（跟随系统）→ 浅色 → 深色，循环
+      const modeButton = document.querySelector<HTMLButtonElement>('[data-mode-toggle]');
+      const modes = [
+        { id: 'auto', label: '自动', hint: '自动跟随系统' },
+        { id: 'light', label: '浅色', hint: '固定浅色' },
+        { id: 'dark', label: '深色', hint: '固定深色' },
+      ];
+      const showMode = () => {
+        const current = document.documentElement.dataset.mode ?? 'auto';
+        const m = modes.find((x) => x.id === current) ?? modes[0];
+        modeButton!.dataset.state = m.id;
+        modeButton!.querySelector('.mode-label')!.textContent = m.label;
+        modeButton!.setAttribute('aria-label', `明暗：${m.hint}，点击切换`);
+        modeButton!.title = `明暗：${m.hint}，点击切换`;
+      };
+      modeButton?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const i = modes.findIndex((x) => x.id === (html.dataset.mode ?? 'auto'));
+        const next = modes[(i + 1) % modes.length].id;
+        if (next === 'auto') delete html.dataset.mode;
+        else html.dataset.mode = next;
+        try {
+          if (next === 'auto') localStorage.removeItem('weread-mode');
+          else localStorage.setItem('weread-mode', next);
+        } catch {
+          // 存不了只影响「下次还记得」
+        }
+        showMode();
+      });
+      if (modeButton) showMode();
       if (switcher) switcher.hidden = false;
     </script>
   </body>
