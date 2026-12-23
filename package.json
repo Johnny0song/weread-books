@@ -11,7 +11,8 @@
     "basemap": "tsx scripts/build-basemap.ts",
     "coords": "tsx scripts/fetch-coords.ts",
     "check": "tsx scripts/build-design.ts --check && astro check && tsx scripts/check-content.ts",
-    "build": "pnpm check && astro build",
+    "csp": "tsx scripts/build-csp.ts",
+    "build": "pnpm check && astro build && tsx scripts/build-csp.ts --check",
     "preview": "astro preview --port 4321"
   },
   "dependencies": {
