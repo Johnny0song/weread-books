@@ -72,7 +72,7 @@ const toMap = (p: (typeof pagePlaces)[number]): MapPlace => ({
 const mapPlaces = pagePlaces.map(toMap);
 const mapNote = '底图为今日的海岸线和河道（黄河下游历史上多次改道，海岸线也有变化），地点按今地标注，不画疆域线。方块为都城，虚线圈为大致区域。';
 ---
-<Base title={period.data.name} description={period.data.summary} topic={topics.chinaHistory}>
+<Base title={period.data.name} description={period.data.summary} topic={topics.chinaHistory} noindex={!period.data.ready}>
   <Fragment slot="footer">{chinaHistoryFooter}</Fragment>
   <p class="meta" style="margin-top: 2rem;">{formatRange(period.data.start, period.data.end)}</p>
   <h1 style="margin-top: 0.25rem;">{period.data.name}</h1>

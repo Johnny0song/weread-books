@@ -1,9 +1,12 @@
 import { defineConfig } from 'astro/config';
+import sitemap from './scripts/sitemap-integration.mjs';
 
 export default defineConfig({
   site: 'https://weread-books.vercel.app',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  // 构建完成后按生成的页面写 dist/sitemap.xml，带 noindex 的页面不列
+  integrations: [sitemap()],
   // 小脚本也输出成单独的文件，不内联进页面：CSP 不给脚本开 unsafe-inline（见 scripts/build-csp.ts）
   vite: { build: { assetsInlineLimit: 0 } },
 });

@@ -38,7 +38,7 @@ pnpm dev
 | `pnpm coords` | 核对地点坐标与维基数据是否一致；`pnpm coords --write` 为新地点填坐标（需联网） |
 | `pnpm basemap` | 从 Natural Earth 原始文件重新生成底图 `src/data/basemap.json`（一般不需要运行） |
 | `pnpm check` | 设计检查（对比度、生成文件是否过期）+ 类型检查 + 内容检查（缺出处、年份不在所属时期内、引用了不存在的人物或地点、坐标超出底图、时期之间有空档等） |
-| `pnpm build` | 先跑 `pnpm check`，通过后生成 `dist/`，最后检查 `vercel.json` 的安全头和 `dist/` 对不对得上 |
+| `pnpm build` | 先跑 `pnpm check`，通过后生成 `dist/`（连同 `robots.txt` 和 `sitemap.xml`），最后检查 `vercel.json` 的安全头和 `dist/` 对不对得上 |
 | `pnpm csp` | 改了 `src/layouts/Base.astro` 里那段内联的主题脚本后运行（要先 `pnpm exec astro build`），重新生成 `vercel.json` 的安全头 |
 
 ## 新增一个专题
@@ -69,6 +69,8 @@ src/content.config.ts          内容字段定义
 src/content/china-history/     中国历史：时期、事件、人物、地点（Markdown）
 src/pages/index.astro          书架首页
 src/pages/china-history/       中国历史：时间轴首页、时期页
+src/pages/robots.txt.ts        robots.txt：全站允许抓取
+scripts/sitemap-integration.mjs  构建完成后生成 sitemap.xml：没带 noindex 的页面都列进去；没写完的时期页带 noindex，所以不列
 src/lib/topics.ts              专题清单
 src/layouts/ src/styles/ src/lib/   布局、样式、年份格式化
 scripts/check-content.ts       内容一致性检查
