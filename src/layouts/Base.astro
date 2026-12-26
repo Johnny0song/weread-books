@@ -11,6 +11,8 @@ interface Props {
 }
 const { title, description = '个人读书站：按时间轴和专题整理感兴趣的阅读内容。', topic, noindex = false } = Astro.props;
 const fullTitle = [title, topic?.name, 'weread-books'].filter(Boolean).join(' · ');
+// 旧网址和历史部署上也有同样的页面，告诉搜索引擎以正式网址为准
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const themeIds = themes.map((t) => t.id);
 ---
 <!doctype html>
@@ -19,7 +21,7 @@ const themeIds = themes.map((t) => t.id);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{fullTitle}</title>

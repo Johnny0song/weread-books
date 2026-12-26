@@ -1,6 +1,6 @@
-// 生成并检查 vercel.json 里的安全头（CSP 等）。要先有 dist/，所以排在 astro build 之后。
-//   tsx scripts/build-csp.ts          按 dist/ 里的内联脚本重新写 vercel.json 的安全头
-//   tsx scripts/build-csp.ts --check  只检查：vercel.json 和 dist/ 对不上就以非零状态退出（pnpm build 的最后一步）
+// 生成并检查 public/_headers（Cloudflare Pages 按它给每个网页加响应头：CSP 等安全头和缓存）。要先有 dist/，所以排在 astro build 之后。
+//   tsx scripts/build-csp.ts          按 dist/ 里的内联脚本重新写 public/_headers
+//   tsx scripts/build-csp.ts --check  只检查：dist/_headers 和 dist/ 里的页面对不上就以非零状态退出（pnpm build 的最后一步）
 //
 // CSP 不给脚本开 unsafe-inline。页面里唯一要内联的脚本是 Base.astro 里那段"首次绘制前套用主题"，
 // 它靠 sha256 放行；这段脚本一改，哈希就变，不重新生成的话浏览器会拦掉它，所以 --check 不过就不让构建通过。
@@ -13,8 +13,7 @@ import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const dist = join(root, 'dist');
-const vercelFile = join(root, 'vercel.json');
-const ALL = '/(.*)';
+const headersFile = join(root, 'public', '_headers');
 /** 内联脚本的种类上限。超过说明有脚本带着每页不同的内容被内联了，应当改成外部文件 */
 const MAX_INLINE = 3;
 
@@ -58,29 +57,36 @@ const csp = [
   "form-action 'self'",
   "object-src 'none'",
 ].join('; ');
-const wanted = {
-  source: ALL,
-  headers: [
-    { key: 'Content-Security-Policy', value: csp },
-    { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-    { key: 'X-Frame-Options', value: 'DENY' },
-    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  ],
+const wanted = `# 由 scripts/build-csp.ts 生成，不要手改；改了内联脚本后运行 pnpm csp
+/*
+  Content-Security-Policy: ${csp}
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+
+const read = (file: string) => {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
 };
 
-const config = JSON.parse(readFileSync(vercelFile, 'utf8')) as { headers?: { source: string; headers: unknown[] }[] };
-const current = config.headers?.find((h) => h.source === ALL);
-const upToDate = JSON.stringify(current) === JSON.stringify(wanted);
-
 if (process.argv.includes('--check')) {
-  if (!upToDate) {
-    console.error('vercel.json 的安全头和 dist/ 对不上（内联脚本变了，或安全头被手工改过）。运行 pnpm csp 重新生成，和代码一起提交。');
+  // 查 dist/ 里那份：真正发布的是它
+  if (read(join(dist, '_headers')) !== wanted) {
+    console.error('_headers 和 dist/ 对不上（内联脚本变了，或安全头被手工改过）。运行 pnpm csp 重新生成，再 pnpm build，和代码一起提交。');
     process.exit(1);
   }
   console.log(`安全头检查通过：${pages} 个页面，${inline.size} 种内联脚本都已按哈希放行`);
 } else {
-  config.headers = [wanted, ...(config.headers ?? []).filter((h) => h.source !== ALL)];
-  writeFileSync(vercelFile, JSON.stringify(config, null, 2) + '\n');
-  console.log(upToDate ? 'vercel.json 的安全头已是最新' : `已更新 vercel.json 的安全头（${inline.size} 种内联脚本）`);
+  const upToDate = read(headersFile) === wanted;
+  writeFileSync(headersFile, wanted);
+  console.log(upToDate ? 'public/_headers 已是最新' : `已更新 public/_headers（${inline.size} 种内联脚本）`);
 }

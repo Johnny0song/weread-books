@@ -2,7 +2,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from './scripts/sitemap-integration.mjs';
 
 export default defineConfig({
-  site: 'https://weread-books.vercel.app',
+  // 正式网址。放在 pages.dev 而不是 vercel.app：后者在国内打不开（2026-12-26 实测）
+  site: 'https://weread-books.pages.dev',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   // 构建完成后按生成的页面写 dist/sitemap.xml，带 noindex 的页面不列

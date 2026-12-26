@@ -1,0 +1,9 @@
+---
+// Cloudflare Pages 找不到网页时返回这一页。没有它的话，任何写错的网址都会显示首页，还当成正常网页（200）
+import Base from '../layouts/Base.astro';
+---
+<Base title="没有这一页" description="这个网址没有内容。" noindex>
+  <h1>没有这一页</h1>
+  <p>网址可能写错了，或者内容挪了地方。</p>
+  <p><a href="/china-history/">去看中国历史脉络</a>，或者<a href="/">回到书架</a>。</p>
+</Base>

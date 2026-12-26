@@ -13,7 +13,8 @@
     "check": "tsx scripts/build-design.ts --check && astro check && tsx scripts/check-content.ts",
     "csp": "tsx scripts/build-csp.ts",
     "build": "pnpm check && astro build && tsx scripts/build-csp.ts --check",
-    "preview": "astro preview --port 4321"
+    "preview": "wrangler pages dev dist --port 4321",
+    "deploy": "pnpm build && sh scripts/deploy-check.sh && wrangler pages deploy dist --project-name weread-books --branch main --commit-dirty=true && { [ ! -f ../scripts/web-kit/probe_sites.py ] || python3 -I ../scripts/web-kit/probe_sites.py weread-books --after-deploy; }"
   },
   "dependencies": {
     "astro": "^7.5.2"
@@ -25,12 +26,14 @@
     "d3-geo": "^3.1.2",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
+    "wrangler": "^4.175.0",
     "yaml": "^2.9.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",
-      "sharp"
+      "sharp",
+      "workerd"
     ]
   }
 }
