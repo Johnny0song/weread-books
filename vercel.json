@@ -6,8 +6,8 @@
   "outputDirectory": "public",
   "redirects": [
     {
-      "source": "/:path*",
-      "destination": "https://weread-books.pages.dev/:path*",
+      "source": "/(.*)",
+      "destination": "https://weread-books.pages.dev/$1",
       "permanent": true
     }
   ]

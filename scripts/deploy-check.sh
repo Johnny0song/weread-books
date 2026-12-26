@@ -10,8 +10,8 @@ SITE_URL=$(sed -n "s/^  site: '\(.*\)',/\1/p" astro.config.mjs)
 [ -s dist/_redirects ] || fail "dist/ 里没有 _redirects，旧链接 /period/ 会打不开"
 grep -q "Sitemap: $SITE_URL/" dist/robots.txt || fail "robots.txt 里的网址不是 $SITE_URL"
 grep -q "<loc>$SITE_URL/" dist/sitemap.xml || fail "sitemap.xml 里的网址不是 $SITE_URL"
-# 旧网址要跳到现在这个网址，换网址时一起改
-grep -q "\"$SITE_URL/:path\*\"" vercel.json || fail "vercel.json 里旧网址的跳转目标不是 $SITE_URL"
+# 旧网址要跳到现在这个网址，换网址时一起改。source 用 /(.*)：写成 /:path* 时首页和斜杠结尾的网址都不跳，直接 404
+grep -qF "\"$SITE_URL/\$1\"" vercel.json || fail "vercel.json 里旧网址的跳转目标不是 $SITE_URL"
 HIDDEN=$(find dist -name '.*' -not -name '.well-known' | tr '\n' ' ')
 [ -z "$HIDDEN" ] || fail "dist/ 里有隐藏文件，发布后会被公开：$HIDDEN"
 echo "检查通过：$SITE_URL"
