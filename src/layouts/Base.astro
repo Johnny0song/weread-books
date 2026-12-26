@@ -24,6 +24,8 @@ const themeIds = themes.map((t) => t.id);
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{fullTitle}</title>
     <script is:inline define:vars={{ themeIds, defaultTheme }}>
       // 在首次绘制前套用读者选过的主题和明暗，避免先闪一下默认配色
