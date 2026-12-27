@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.gen.css';
 import '../styles/global.css';
+import { siteDescription, siteName } from '../lib/site';
 import { defaultTheme, themes } from '../lib/themes.gen';
 
 interface Props {
@@ -9,8 +10,8 @@ interface Props {
   topic?: { name: string; href: string; range?: string }; // 所属专题，显示在页头
   noindex?: boolean; // 不让搜索引擎收录（还没写完的页面）；带了它的页面不会进 sitemap（见 scripts/sitemap-integration.mjs）
 }
-const { title, description = '个人读书站：按时间轴和专题整理感兴趣的阅读内容。', topic, noindex = false } = Astro.props;
-const fullTitle = [title, topic?.name, 'weread-books'].filter(Boolean).join(' · ');
+const { title, description = siteDescription, topic, noindex = false } = Astro.props;
+const fullTitle = [title, topic?.name, siteName].filter(Boolean).join(' · ');
 // 旧网址和历史部署上也有同样的页面，告诉搜索引擎以正式网址为准
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const themeIds = themes.map((t) => t.id);
@@ -45,7 +46,7 @@ const themeIds = themes.map((t) => t.id);
     <header class="site-header">
       <div class="wrap">
         <nav aria-label="站点导航" class="crumbs">
-          <a class="site-title" href="/">weread-books</a>
+          <a class="site-title" href="/">{siteName}</a>
           {topic && <span aria-hidden="true" class="meta"> / </span>}
           {topic && <a class="site-title" href={topic.href}>{topic.name}</a>}
           {topic?.range && <span class="meta range">{topic.range}</span>}

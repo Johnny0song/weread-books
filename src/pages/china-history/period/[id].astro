@@ -12,7 +12,8 @@ export async function getStaticPaths() {
   const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b.data.order);
   return periods.map((period, i) => ({
     params: { id: period.id },
-    props: { period, prev: periods[i - 1], next: periods[i + 1] },
+    // 上一篇、下一篇跳过没写的时期，不把读者带进空页面
+    props: { period, prev: periods.slice(0, i).findLast((p) => p.data.ready), next: periods.slice(i + 1).find((p) => p.data.ready) },
   }));
 }
 
@@ -186,8 +187,8 @@ const mapNote = '底图为今日的海岸线和河道（黄河下游历史上多
     </section>
   )}
 
-  <nav class="pager" aria-label="上一时期和下一时期">
-    {prev ? <a href={`/china-history/period/${prev.id}/`}>← {prev.data.name}</a> : <span />}
-    {next ? <a href={`/china-history/period/${next.id}/`}>{next.data.name} →</a> : <span />}
+  <nav class="pager" aria-label="上一篇和下一篇">
+    {prev ? <a href={`/china-history/period/${prev.id}/`}>← {prev.data.name}</a> : <a href="/china-history/">← 回时间轴</a>}
+    {next ? <a href={`/china-history/period/${next.id}/`}>{next.data.name} →</a> : <a href="/china-history/">回时间轴 →</a>}
   </nav>
 </Base>

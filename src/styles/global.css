@@ -95,7 +95,12 @@ body:has(#show-all:checked) .minor { display: list-item; }
 .period-events li { margin: 0.25rem 0; }
 .period-events li::before { content: '· '; color: var(--ink-muted); }
 .period-events li.turning::before { content: '◆ '; color: var(--accent); font-size: 0.75em; vertical-align: 0.1em; }
-.pending { color: var(--ink-muted); }
+.timeline .waiting { color: var(--ink-muted); }
+.timeline .waiting summary { cursor: pointer; padding: 0.35rem 0; }
+.timeline .waiting summary .badge { margin-left: 0.5em; }
+.timeline .waiting dl { margin: 0.25rem 0 0; }
+.timeline .waiting dt { font-weight: 600; margin-top: 0.75rem; }
+.timeline .waiting dd { margin: 0; }
 
 @media (max-width: 480px) {
   body { font-size: var(--body-size-mobile); }

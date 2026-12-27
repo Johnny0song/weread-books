@@ -1,6 +1,6 @@
 # weread-books
 
-个人读书站：把感兴趣的阅读内容整理成可以从头读到尾的专题。线上地址：<https://weread-books.pages.dev>
+个人读书站，站名「从头读起」（改名只改 `src/lib/site.ts`）：把感兴趣的阅读内容整理成可以从头读到尾的专题。线上地址：<https://weread-books.pages.dev>
 
 | 专题 | 路径 | 内容 |
 |---|---|---|

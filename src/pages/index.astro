@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { siteDescription, siteName } from '../lib/site';
 import { topics } from '../lib/topics';
 
 // 书架：每个专题一张卡片，显示进度
@@ -13,8 +14,8 @@ const shelf = [
 ];
 ---
 <Base>
-  <h1>weread-books</h1>
-  <p class="meta">个人读书站：把感兴趣的阅读内容整理成可以从头读到尾的专题。</p>
+  <h1>{siteName}</h1>
+  <p class="meta">{siteDescription}</p>
 
   <ul class="shelf">
     {shelf.map((t) => (

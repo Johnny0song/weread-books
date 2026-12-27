@@ -10,6 +10,16 @@ const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b
 const events = (await getCollection('events')).sort((a, b) => a.data.year - b.data.year);
 const eventsOf = (id: string) => events.filter((e) => e.data.period.id === id);
 const readyCount = periods.filter((p) => p.data.ready).length;
+
+// 连着几个没写的时期收成一行，顺序不变：读者先看到能读的，也知道中间缺了哪些
+type Period = (typeof periods)[number];
+const rows: ({ ready: Period } | { waiting: Period[] })[] = [];
+for (const p of periods) {
+  const last = rows.at(-1);
+  if (p.data.ready) rows.push({ ready: p });
+  else if (last && 'waiting' in last) last.waiting.push(p);
+  else rows.push({ waiting: [p] });
+}
 ---
 <Base topic={topic} description={topic.description}>
   <Fragment slot="footer">{chinaHistoryFooter}</Fragment>
@@ -24,17 +34,36 @@ const readyCount = periods.filter((p) => p.data.ready).length;
   </label>
 
   <ol class="timeline">
-    {periods.map((p) => {
+    {rows.map((row) => {
+      if ('waiting' in row) {
+        const list = row.waiting;
+        return (
+          <li class="waiting">
+            <div class="when">{formatRange(list[0].data.start, list[list.length - 1].data.end)}</div>
+            <details>
+              <summary>{list.map((p) => p.data.name).join('、')}<span class="badge">待撰写</span></summary>
+              <dl>
+                {list.map((p) => (
+                  <>
+                    <dt>{p.data.name} <span class="meta">{formatRange(p.data.start, p.data.end)}</span></dt>
+                    <dd>{p.data.summary}</dd>
+                  </>
+                ))}
+              </dl>
+            </details>
+          </li>
+        );
+      }
+      const p = row.ready;
       const list = eventsOf(p.id);
       return (
         <li class={list.some((e) => e.data.level === 1) ? 'turning' : ''}>
           <div class="when">{formatRange(p.data.start, p.data.end)}</div>
           <h2 style="margin: 0.1rem 0 0.25rem; font-size: 1.3rem;">
-            {p.data.ready ? <a href={`/china-history/period/${p.id}/`}>{p.data.name}</a> : <span>{p.data.name}</span>}
-            {!p.data.ready && <span class="badge"> 待撰写</span>}
+            <a href={`/china-history/period/${p.id}/`}>{p.data.name}</a>
           </h2>
           {p.data.regimes.length > 0 && <div class="meta">并存政权：{p.data.regimes.join('、')}</div>}
-          <p style="margin: 0.25rem 0 0;" class={p.data.ready ? '' : 'pending'}>{p.data.summary}</p>
+          <p style="margin: 0.25rem 0 0;">{p.data.summary}</p>
           {list.length > 0 && (
             <ul class="period-events">
               {list.map((e) => (
