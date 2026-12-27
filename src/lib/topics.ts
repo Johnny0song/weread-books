@@ -5,7 +5,7 @@ export const topics = {
     name: '中国历史脉络',
     href: '/china-history/',
     range: '先秦 — 1912',
-    description: '从先秦到清亡，按时间轴读下去：每个时期的脉络、改变历史走向的事件和关键人物。',
+    description: '从先秦到清亡，按时间轴读下去：每个时期的脉络、改变历史走向的事件和关键人物。由 AI 依据正史起草，附出处。',
   },
 } as const;
 

@@ -85,6 +85,7 @@ details.card:target, details.card:has(:target), details.card[open] { border-colo
 .people { display: grid; gap: 0.75rem; }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 .pager a { text-decoration: none; }
+.pager-next { display: grid; justify-items: end; text-align: right; }
 
 /* 首页「只看转折点 / 全部事件」切换：纯 CSS，勾选后显示非转折点事件 */
 .toggle { font-family: var(--font-sans); font-size: 0.9375rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; min-height: 44px; }

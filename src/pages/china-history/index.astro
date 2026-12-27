@@ -10,6 +10,8 @@ const periods = (await getCollection('periods')).sort((a, b) => a.data.order - b
 const events = (await getCollection('events')).sort((a, b) => a.data.year - b.data.year);
 const eventsOf = (id: string) => events.filter((e) => e.data.period.id === id);
 const readyCount = periods.filter((p) => p.data.ready).length;
+// 最早的时期还没写时，在页首直说目前从哪里读起
+const firstReady = periods.find((p) => p.data.ready);
 
 // 连着几个没写的时期收成一行，顺序不变：读者先看到能读的，也知道中间缺了哪些
 type Period = (typeof periods)[number];
@@ -26,8 +28,9 @@ for (const p of periods) {
   <h1>中国历史脉络</h1>
   <p class="meta">
     从先秦到清亡，按时间顺序读下去。每个时期先讲脉络，再看改变历史走向的事件和人物。
-    目前已写 {readyCount} / {periods.length} 个时期。
+    目前已写 {readyCount} / {periods.length} 个时期{firstReady && firstReady !== periods[0] && `，先从${firstReady.data.name}写起，更早的还没写`}。
   </p>
+  <p class="meta">内容由 AI 依据正史起草，每个事件和人物都附出处，请以原书为准。</p>
   <label class="toggle">
     <input type="checkbox" id="show-all" />
     显示全部事件（默认只显示转折点）
